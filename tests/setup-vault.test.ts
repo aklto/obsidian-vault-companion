@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { App } from "obsidian";
 import { MAINTAINED_COLOR_GROUPS } from "../src/core/graph-config";
 import { REQUIRED_FOLDERS, setUpVault } from "../src/obsidian/setup-vault";
-import { FakeApp } from "./stubs/fake-app";
+import { FakeApp, createGraphNodeClass } from "./stubs/fake-app";
 import { TFolder } from "./stubs/obsidian";
 
 const GRAPH_PATH = ".obsidian/graph.json";
@@ -115,26 +115,74 @@ describe("setUpVault", () => {
   });
 
   it("hands the groups to the running graph plugin when it is reachable", async () => {
-    const app = new FakeApp();
-    const options: Record<string, unknown> = { colorGroups: [] };
-    let saved = 0;
-    (app as unknown as Record<string, unknown>).internalPlugins = {
-      getPluginById: (id: string) =>
-        id === "graph"
-          ? {
-              instance: {
-                options,
-                saveOptions: () => {
-                  saved += 1;
-                },
-              },
-            }
-          : null,
+    const app = new FakeApp().withGraphPlugin();
+    const report = await setUpVault(app as unknown as App);
+
+    expect(report.graphAppliedLive).toBe(true);
+    expect(app.graphPluginOptions?.colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
+    expect(app.liveGraphCalls).toContain("save");
+  });
+
+  it("brings an open graph view up to date, not only the file", async () => {
+    // An open graph holds its own copy of the options and writes it back over
+    // the plugin's, so leaving it stale would undo the whole command.
+    const Node = createGraphNodeClass();
+    const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
+
+    await setUpVault(app as unknown as App);
+
+    expect(app.engineOptions).toHaveLength(1);
+    expect(app.engineOptions[0].colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
+    expect(app.graphEngine?.options.colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
+  });
+
+  it("hands the view only the colour groups, leaving its other settings alone", async () => {
+    const Node = createGraphNodeClass();
+    const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
+
+    await setUpVault(app as unknown as App);
+
+    expect(Object.keys(app.engineOptions[0])).toEqual(["colorGroups"]);
+    expect(app.graphEngine?.options.scale).toBe(1.9);
+    expect(app.graphEngine?.options.showOrphans).toBe(true);
+  });
+
+  it("updates the open view before saving the plugin's copy", async () => {
+    const Node = createGraphNodeClass();
+    const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
+
+    await setUpVault(app as unknown as App);
+
+    expect(app.liveGraphCalls).toEqual(["engine", "save"]);
+  });
+
+  it("succeeds with no graph open at all", async () => {
+    const app = new FakeApp().withGraphPlugin();
+    const report = await setUpVault(app as unknown as App);
+    expect(report.graphAppliedLive).toBe(true);
+    expect(app.engineOptions).toEqual([]);
+  });
+
+  it("still reaches the plugin when an open graph has no data engine", async () => {
+    const Node = createGraphNodeClass();
+    const app = new FakeApp()
+      .withGraph([new Node("a.md")], "graph", false)
+      .withGraphPlugin();
+
+    const report = await setUpVault(app as unknown as App);
+
+    expect(report.graphAppliedLive).toBe(true);
+    expect(app.engineOptions).toEqual([]);
+  });
+
+  it("reports failure, not a throw, when the data engine itself breaks", async () => {
+    const Node = createGraphNodeClass();
+    const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
+    app.graphEngine!.setOptions = () => {
+      throw new Error("boom");
     };
 
     const report = await setUpVault(app as unknown as App);
     expect(report.graphAppliedLive).toBe(true);
-    expect(options.colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
-    expect(saved).toBe(1);
   });
 });

@@ -75,10 +75,11 @@ async function applyColorGroups(app: App, report: SetupReport): Promise<void> {
     return;
   }
 
-  // Obsidian keeps the graph settings in memory and writes them out on exit,
-  // which would undo the file we just wrote. Handing the groups to the running
-  // instance both prevents that and makes them visible without a restart.
-  report.graphAppliedLive = updateLiveGraphColorGroups(app, merged.colorGroups);
+  // Obsidian keeps the graph settings in memory -- in the graph plugin and in
+  // every open graph view -- and writes them back over the file. Handing the
+  // groups to the running app both prevents the write we just made from being
+  // undone and makes the colours visible without a restart.
+  report.graphAppliedLive = updateLiveGraphColorGroups(app, merged.colorGroups).instanceUpdated;
 }
 
 function describe(error: unknown): string {

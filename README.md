@@ -49,6 +49,14 @@ missing and applies three graph colour groups:
 The command is idempotent: colour groups you added yourself keep their place
 and their colour, and a second run reports that there was nothing to do.
 
+Writing the file is not sufficient on its own, and this is worth knowing before
+hand-editing `graph.json` ever again: the graph keeps its settings in three
+places — the file, the graph plugin's in-memory copy, and a per-view copy in
+every open graph. A view writes its own copy back over the plugin's whenever
+anything in it changes, and the plugin's copy is what reaches the file. Edit the
+file alone while a graph is open and the edit is undone. The command updates all
+three, the open views first.
+
 ## Commands
 
 | Command                   | What it does                                   |
@@ -77,8 +85,12 @@ when it exits, so close it before copying anything into `.obsidian/`.
 
 ## Compatibility
 
-`minAppVersion` is `1.11.0`; the plugin is developed against the 1.11 API and
-tested on 1.11.7.
+`minAppVersion` is `1.11.0`, and the plugin compiles against the 1.11 typings
+so that the compiler rejects any API newer than that. The internals it relies
+on — the explorer row's `updateTitle`, the tab header's text element, the
+method a graph node uses to label itself, and the three places the graph keeps
+its settings — were read out of both the 1.11 and the 1.15 application bundles,
+and are the same in each.
 
 Obsidian's public API offers no way to change what the explorer, a tab header or
 the graph prints for a file, so those three features reach into internals. Every

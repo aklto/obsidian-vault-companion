@@ -61,6 +61,10 @@ export class FakeApp {
   readonly createdFolders: string[] = [];
   readonly diskFiles = new Map<string, string>();
   readonly redrawn: string[] = [];
+  /** Option objects handed to an open graph view's data engine. */
+  readonly engineOptions: Array<Record<string, unknown>> = [];
+  /** The order in which the live graph update touched things. */
+  readonly liveGraphCalls: string[] = [];
 
   leaves: Record<string, Array<{ view: unknown }>> = {};
   configDir = ".obsidian";
@@ -127,9 +131,22 @@ export class FakeApp {
     return this;
   }
 
-  /** Register a fake graph view holding the given nodes. */
-  withGraph(nodes: FakeGraphNode[], type = "graph"): this {
+  /**
+   * Register a fake graph view holding the given nodes.
+   *
+   * The data engine mirrors the real one: it merges the keys it is handed
+   * rather than replacing the view's options wholesale.
+   */
+  withGraph(nodes: FakeGraphNode[], type = "graph", withEngine = true): this {
     const name = type;
+    const engine = {
+      options: { scale: 1.9, showOrphans: true } as Record<string, unknown>,
+      setOptions: (options: Record<string, unknown>) => {
+        this.engineOptions.push(options);
+        this.liveGraphCalls.push("engine");
+        Object.assign(engine.options, options);
+      },
+    };
     this.leaves[type] = [
       {
         view: {
@@ -139,9 +156,34 @@ export class FakeApp {
               this.redrawn.push(name);
             },
           },
+          ...(withEngine ? { dataEngine: engine } : {}),
         },
       },
     ];
+    this.graphEngine = withEngine ? engine : null;
     return this;
   }
+
+  graphEngine: {
+    options: Record<string, unknown>;
+    setOptions: (options: Record<string, unknown>) => void;
+  } | null = null;
+
+  /** Register a graph plugin instance, as `app.internalPlugins` exposes it. */
+  withGraphPlugin(options: Record<string, unknown> = { scale: 1.9 }): this {
+    const instance = {
+      options,
+      saveOptions: () => {
+        this.liveGraphCalls.push("save");
+        this.diskFiles.set(".obsidian/graph.json", JSON.stringify(options, null, 2));
+      },
+    };
+    (this as unknown as Record<string, unknown>).internalPlugins = {
+      getPluginById: (id: string) => (id === "graph" ? { instance } : null),
+    };
+    this.graphPluginOptions = options;
+    return this;
+  }
+
+  graphPluginOptions: Record<string, unknown> | null = null;
 }

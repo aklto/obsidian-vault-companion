@@ -278,32 +278,75 @@ export const GRAPH_NODE_LABEL_METHOD = "getDisplayText";
 
 /* ------------------------------------------------------- graph colour groups */
 
+/** What the running app accepted when colour groups were handed to it. */
+export interface LiveGraphUpdate {
+  /**
+   * True when the graph plugin itself took the groups. Until it does, the
+   * groups written to `graph.json` are only as safe as the next write by
+   * Obsidian, which saves the plugin's in-memory copy over them.
+   */
+  instanceUpdated: boolean;
+  /** How many open graph views were brought up to date. */
+  viewsUpdated: number;
+}
+
 /**
- * Push colour groups into the running graph plugin, so they take effect without
- * a restart and survive Obsidian rewriting `graph.json` from memory on exit.
+ * Push colour groups into the running app.
  *
- * @returns true when the running instance accepted them.
+ * Writing `graph.json` is not enough on its own. The graph settings live in
+ * three places at once:
+ *
+ *   - the file, read when the graph plugin loads;
+ *   - the plugin instance's `options`, which every graph view starts from and
+ *     which is what gets written back to the file;
+ *   - a `dataEngine` per open graph view, which the view copies back over the
+ *     plugin's `options` whenever anything in that view changes.
+ *
+ * So a file written while a graph is open is undone by that graph's own copy.
+ * Both in-memory copies are updated here, the views first.
+ *
+ * Verified against the 1.11 and 1.15 bundles: `setOptions` merges rather than
+ * replaces -- each option section applies only the keys it owns -- so handing
+ * it `colorGroups` alone leaves the rest of a view's settings untouched.
  */
-export function updateLiveGraphColorGroups(app: App, groups: unknown): boolean {
+export function updateLiveGraphColorGroups(app: App, groups: unknown): LiveGraphUpdate {
+  const result: LiveGraphUpdate = { instanceUpdated: false, viewsUpdated: 0 };
+
+  for (const view of getGraphViews(app)) {
+    const engine = asRecord(asRecord(view)?.dataEngine);
+    const setOptions = engine ? asFunction(engine.setOptions) : null;
+    if (!engine || !setOptions) {
+      continue;
+    }
+    try {
+      setOptions.call(engine, { colorGroups: groups });
+      result.viewsUpdated += 1;
+    } catch {
+      /* this view keeps its old colours; the others still get the new ones */
+    }
+  }
+
   try {
     const internalPlugins = asRecord(asRecord(app)?.internalPlugins);
     const getPluginById = asFunction(internalPlugins?.getPluginById);
     if (!internalPlugins || !getPluginById) {
-      return false;
+      return result;
     }
     const plugin = asRecord(getPluginById.call(internalPlugins, "graph"));
     const instance = asRecord(plugin?.instance);
     const options = asRecord(instance?.options);
     if (!instance || !options) {
-      return false;
+      return result;
     }
     options.colorGroups = groups;
     const saveOptions = asFunction(instance.saveOptions);
     if (saveOptions) {
       saveOptions.call(instance);
     }
-    return true;
+    result.instanceUpdated = true;
   } catch {
-    return false;
+    /* the file write still stands; the notice will ask for a restart */
   }
+
+  return result;
 }
