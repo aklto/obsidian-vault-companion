@@ -1,0 +1,79 @@
+/* Vault Companion dashboard. Colours come from the active theme. */
+
+.vault-companion-dashboard {
+  padding: 0 var(--size-4-3) var(--size-4-4);
+  overflow-y: auto;
+}
+
+.vault-companion-dashboard .vc-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  position: sticky;
+  top: 0;
+  background-color: var(--background-secondary);
+  padding-top: var(--size-4-3);
+  z-index: 1;
+}
+
+.vault-companion-dashboard .vc-heading {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.vault-companion-dashboard .vc-refresh {
+  font-size: var(--font-ui-smaller);
+  padding: var(--size-2-1) var(--size-4-2);
+}
+
+.vault-companion-dashboard .vc-section {
+  margin-top: var(--size-4-4);
+}
+
+.vault-companion-dashboard .vc-section-heading {
+  margin: 0 0 var(--size-2-2);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.vault-companion-dashboard .vc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vault-companion-dashboard .vc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  padding: var(--size-2-1) 0;
+}
+
+.vault-companion-dashboard .vc-link {
+  color: var(--text-normal);
+  text-decoration: none;
+  cursor: var(--cursor-link);
+  overflow-wrap: anywhere;
+}
+
+.vault-companion-dashboard .vc-link:hover {
+  color: var(--text-accent-hover);
+  text-decoration: underline;
+}
+
+.vault-companion-dashboard .vc-date,
+.vault-companion-dashboard .vc-empty,
+.vault-companion-dashboard .vc-more {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+
+.vault-companion-dashboard .vc-empty,
+.vault-companion-dashboard .vc-more {
+  white-space: normal;
+}
