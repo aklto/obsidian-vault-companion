@@ -1,0 +1,9 @@
+{
+  "id": "vault-companion",
+  "name": "Vault Companion",
+  "version": "1.0.0",
+  "minAppVersion": "1.11.0",
+  "description": "Shows the frontmatter title instead of the file name in the explorer, tabs and graph; adds a dashboard and a vault setup command.",
+  "author": "Vault Companion contributors",
+  "isDesktopOnly": false
+}
