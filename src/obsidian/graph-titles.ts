@@ -25,9 +25,11 @@ import type { TitleResolver } from "./title-resolver";
 /** How long to keep looking for a node after a graph view shows up. */
 const RETRY_DELAYS_MS = [200, 600, 1500];
 
+type TimerId = ReturnType<typeof setTimeout>;
+
 export class GraphTitles {
   private restore: (() => void) | null = null;
-  private readonly timers = new Set<number>();
+  private readonly timers = new Set<TimerId>();
   private running = false;
 
   constructor(
@@ -80,7 +82,7 @@ export class GraphTitles {
   stop(): void {
     this.running = false;
     for (const timer of this.timers) {
-      window.clearTimeout(timer);
+      clearTimeout(timer);
     }
     this.timers.clear();
 
@@ -133,7 +135,7 @@ export class GraphTitles {
       return;
     }
     for (const delay of RETRY_DELAYS_MS) {
-      const timer = window.setTimeout(() => {
+      const timer: TimerId = setTimeout(() => {
         this.timers.delete(timer);
         this.tryPatch();
       }, delay);
