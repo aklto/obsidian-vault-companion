@@ -19,15 +19,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor is the LTS release the type definitions are pinned to; the
-        # ceiling is where development happens. Both are tested because the gap
-        # between them is exactly where a version-specific break would hide.
+        # The floor is the oldest Node this project still has to resolve
+        # dependencies on: its npm 10 enforces peer ranges that the npm shipped
+        # with newer Node waves through, so a bump that only works on the newer
+        # resolver fails here first. The ceiling is where development happens.
         node-version: ["22", "24"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
