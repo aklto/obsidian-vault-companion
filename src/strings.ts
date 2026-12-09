@@ -76,7 +76,7 @@ const en: Strings = {
     language: "Language",
     languageDescription: "Language of the dashboard, the commands and the notices.",
     languageAuto: "Same as Obsidian",
-    languageApplied: "Restart Obsidian or reload the plugin to switch the language.",
+    languageApplied: "Restart Obsidian, or switch the plugin off and on, to change the language.",
   },
   titlesRefreshed: "Titles refreshed",
 };
@@ -111,7 +111,7 @@ const ru: Strings = {
     language: "Язык",
     languageDescription: "Язык дашборда, команд и уведомлений.",
     languageAuto: "Как в Obsidian",
-    languageApplied: "Язык сменится после перезапуска Obsidian или перезагрузки плагина.",
+    languageApplied: "Язык сменится после перезапуска Obsidian или после выключения и включения плагина.",
   },
   titlesRefreshed: "Заголовки обновлены",
 };

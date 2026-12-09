@@ -36,20 +36,28 @@ That link always gives you the newest version.
 
 ### Step by step
 
+This route is for the desktop app. On a phone or tablet, use BRAT (below).
+
+The buttons quoted here are named as in Obsidian in English. If your Obsidian is
+in another language, the buttons are in the same places.
+
 1. Click the download link above. Your browser saves `vault-companion.zip`,
-   usually into the Downloads folder.
+   usually into the Downloads folder. (Safari on a Mac unzips it for you, so you
+   may find a `vault-companion` folder there instead; use that folder.)
 2. Open Obsidian, open your vault, and open the settings (the gear icon at the
    bottom left, or **Settings** in the menu). In the left column click
    **Community plugins**.
-3. If you see **Exit Restricted mode** (if not, skip to the next step), click the button under it (it reads
-   **Allow community plugins**). Restricted mode is Obsidian's safety switch:
-   while it is on, no plugin can run. Turning it off is safe for a plugin you
-   chose yourself. You should now see **Installed plugins** with a folder icon
-   and a reload icon next to it.
+3. If you see a row **Allow community plugins** with a button **Exit
+   Restricted mode**, click the button. If you do not see it, restricted mode is
+   already off: go to step 4. Restricted mode is Obsidian's safety switch: while
+   it is on, no plugin can run. Turn it off only for plugins you trust. You
+   should now see **Installed plugins** with a folder icon and a reload icon
+   next to it.
 4. Click the folder icon (its tooltip says **Open plugins folder**). A window
    with your vault's plugins folder opens. It may be empty.
-5. Unpack the zip into that folder. On a Mac, double-click the zip, then drag the
-   `vault-companion` folder it produces into the plugins folder. On Windows,
+5. Unpack the zip into that folder. On a Mac, double-click the zip (or skip this
+   if Safari already gave you the folder), then drag the `vault-companion`
+   folder into the plugins folder. On Windows,
    right-click the zip, choose **Extract All**, point it at the plugins folder
    and confirm. You should see a folder called `vault-companion` inside the
    plugins folder, with `main.js`, `manifest.json` and `styles.css` inside it.
@@ -69,7 +77,8 @@ open it again.
 [BRAT](https://github.com/TfTHacker/obsidian42-brat) is a plugin that installs
 other plugins straight from GitHub and keeps them up to date.
 
-1. In **Settings → Community plugins** click **Browse**, type `BRAT` in the
+1. In **Settings → Community plugins** (turn off restricted mode first, step 3
+   above) click **Browse**, type `BRAT` in the
    search box, open **BRAT** in the results, click **Install**, then **Enable**.
 2. Open the command palette (Ctrl+P, or Cmd+P on a Mac), type `add a beta
    plugin` and choose **BRAT: Plugins: Add a beta plugin for testing (with or
@@ -87,8 +96,11 @@ two ways above give you the same plugin.
 
 ### Updating and removing
 
-To update, download the new zip and unpack it over the old `vault-companion`
-folder (agree to replace the files if you are asked). Then in **Settings →
+To update, download the new zip and unpack it. Then copy the three files in the
+new `vault-companion` folder (`main.js`, `manifest.json` and `styles.css`) into
+the existing `vault-companion` folder in the plugins folder, and agree to
+replace them. Do not drag the whole folder over the old one: on a Mac that
+replaces the folder itself and deletes your saved Language setting. Then in **Settings →
 Community plugins**, switch **Vault Companion** off and on again in the **Installed
 plugins** list, or restart Obsidian. **Reload plugins** is not enough: it
 only refreshes the list and leaves a plugin that is already on running its old
@@ -170,9 +182,9 @@ lives in [`src/strings.ts`](src/strings.ts).
 The plugin has one setting, **Language**. To find it, open the settings and click
 **Vault Companion** in the left column (it is listed with the other plugins,
 below the core ones). The options are **Same as Obsidian** (the default),
-**English** and **Русский**. The change applies after you restart Obsidian or
-reload the plugin, because Obsidian cannot rename a command once it has been
-registered.
+**English** and **Русский**. The change applies after you restart Obsidian, or
+switch Vault Companion off and on again in **Settings → Community plugins**,
+because Obsidian cannot rename a command once it has been registered.
 
 ## Compatibility
 
@@ -216,9 +228,11 @@ watching the corresponding test go red.
 
 ### Releasing
 
-1. Add a section for the new version to `CHANGELOG.md`.
+1. Add a section for the new version to `CHANGELOG.md` and commit it.
 2. Run `npm version X.Y.Z`. It bumps `package.json`, `manifest.json` and
-   `versions.json`, commits, and tags the commit `X.Y.Z` (no `v`).
+   `versions.json`, commits, and tags the commit `X.Y.Z` (no `v`). It refuses to
+   run if the working directory is not clean or if `CHANGELOG.md` has no section
+   for the new version.
 3. Run `git push --follow-tags`.
 
 The Release workflow does the rest: it builds the plugin and publishes the

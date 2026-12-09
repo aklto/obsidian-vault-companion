@@ -21,6 +21,8 @@ anything in the vault it runs in, through Node. What it actually uses:
 - **Two folders**, `Inbox` and `Concepts`, created when you run the setup command.
 - **One configuration file**, `graph.json` in the vault's config directory, where the
   graph's colour groups are written.
+- **One settings file**, `.obsidian/plugins/vault-companion/data.json`, written when
+  the Language setting is changed. It holds only that setting.
 - **Three display surfaces**, patched through undocumented Obsidian properties so they
   print a note's `title` instead of its file name.
 

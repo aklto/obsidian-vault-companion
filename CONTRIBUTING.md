@@ -15,8 +15,8 @@ Node 22 or newer, and nothing else. The tests run against stubs rather than agai
 Obsidian, so you do not need a vault, or even Obsidian, to work on the logic.
 
 To try a change in a real vault, run `npm run dev` and symlink the repository into
-`<vault>/.obsidian/plugins/vault-companion`, then reload the plugin from Obsidian's
-settings.
+`<vault>/.obsidian/plugins/vault-companion`, then switch the plugin off and on again in
+Obsidian's Community plugins settings (or restart Obsidian).
 
 ## The gate
 
@@ -70,15 +70,14 @@ Obsidian from scratch in a single test.
 
 - Comments and documentation are English. Comments explain *why*, not what — the code
   already says what.
-- The interface strings are Russian on purpose: the vault this was written for is kept
-  in Russian. They all live in [`src/strings.ts`](src/strings.ts). Add new ones there
-  rather than inline, and do not translate them unless the product's language is
-  changing on purpose.
+- Every user-visible string goes in [`src/strings.ts`](src/strings.ts), in both the
+  `en` and `ru` sets; the test suite checks that the two sets match. There is no
+  Cyrillic anywhere else in `src/`.
 - `src/core/` must not import from `obsidian`. That split is what keeps the thinking
   testable, and it is easy to lose one import at a time.
 - Two-space indent, double quotes, semicolons. There is no automatic formatter, so
   match the file you are editing instead of reformatting it.
-- Commit messages are conventional commits (`feat:`, `fix:`, `docs:`, `test:`),
+- Commit messages are conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`),
   written in the imperative, with a body that explains the reason when the reason is
   not obvious from the diff.
 
