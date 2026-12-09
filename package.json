@@ -13,7 +13,7 @@
     "check": "tsc --noEmit && vitest run"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.11",
     "builtin-modules": "^4.0.0",
     "esbuild": "^0.24.0",
     "obsidian": "1.11.4",
