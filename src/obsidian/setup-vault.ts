@@ -9,13 +9,19 @@
 import { TFolder, normalizePath, type App } from "obsidian";
 import { MAINTAINED_COLOR_GROUPS, withColorGroups } from "../core/graph-config";
 import { emptyReport, type SetupReport } from "../core/setup-report";
+import type { Strings } from "../strings";
 import { updateLiveGraphColorGroups } from "./internals";
 
 /** Folders the vault is expected to have. */
 export const REQUIRED_FOLDERS = ["Inbox", "Concepts"] as const;
 
 
-async function ensureFolder(app: App, name: string, report: SetupReport): Promise<void> {
+async function ensureFolder(
+  app: App,
+  name: string,
+  report: SetupReport,
+  strings: Strings,
+): Promise<void> {
   const path = normalizePath(name);
   const existing = app.vault.getAbstractFileByPath(path);
 
@@ -23,7 +29,7 @@ async function ensureFolder(app: App, name: string, report: SetupReport): Promis
     return;
   }
   if (existing) {
-    report.problems.push(`${path} занято файлом`);
+    report.problems.push(strings.setup.occupiedByFile(path));
     return;
   }
 
@@ -40,7 +46,7 @@ async function ensureFolder(app: App, name: string, report: SetupReport): Promis
   }
 }
 
-async function applyColorGroups(app: App, report: SetupReport): Promise<void> {
+async function applyColorGroups(app: App, report: SetupReport, strings: Strings): Promise<void> {
   const path = normalizePath(`${app.vault.configDir}/graph.json`);
   let current: unknown = {};
 
@@ -53,7 +59,7 @@ async function applyColorGroups(app: App, report: SetupReport): Promise<void> {
         // A corrupt file is replaced rather than merged into; the colour groups
         // are the only thing in it this plugin claims to own, and Obsidian
         // rewrites the rest from memory anyway.
-        report.problems.push("graph.json не читается как JSON, он будет перезаписан");
+        report.problems.push(strings.setup.graphUnreadable);
         current = {};
       }
     }
@@ -89,13 +95,13 @@ function describe(error: unknown): string {
   return String(error);
 }
 
-export async function setUpVault(app: App): Promise<SetupReport> {
+export async function setUpVault(app: App, strings: Strings): Promise<SetupReport> {
   const report: SetupReport = emptyReport();
 
   for (const folder of REQUIRED_FOLDERS) {
-    await ensureFolder(app, folder, report);
+    await ensureFolder(app, folder, report, strings);
   }
-  await applyColorGroups(app, report);
+  await applyColorGroups(app, report, strings);
 
   return report;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { App } from "obsidian";
 import { MAINTAINED_COLOR_GROUPS } from "../src/core/graph-config";
 import { REQUIRED_FOLDERS, setUpVault } from "../src/obsidian/setup-vault";
+import { stringsFor } from "../src/strings";
 import { FakeApp, createGraphNodeClass } from "./stubs/fake-app";
 import { TFolder } from "./stubs/obsidian";
 
@@ -22,7 +23,7 @@ const existingGraphJson = JSON.stringify(
 describe("setUpVault", () => {
   it("creates the folders the vault expects", async () => {
     const app = new FakeApp();
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.createdFolders).toEqual([...REQUIRED_FOLDERS]);
   });
 
@@ -31,23 +32,33 @@ describe("setUpVault", () => {
     for (const folder of REQUIRED_FOLDERS) {
       app.folders.set(folder, new TFolder(folder));
     }
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.createdFolders).toEqual([]);
     expect(app.createdFolders).toEqual([]);
   });
 
   it("reports a folder name that is taken by a file instead of overwriting it", async () => {
     const app = new FakeApp([{ path: "Inbox" }]);
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.problems.join(" ")).toContain("Inbox");
     expect(report.createdFolders).toEqual(["Concepts"]);
+  });
+
+  it("words a problem in the language it is given", async () => {
+    const app = new FakeApp([{ path: "Inbox" }]);
+    const en = await setUpVault(app as unknown as App, stringsFor("en"));
+    expect(en.problems.join(" ")).toContain("Inbox is taken by a file");
+
+    const otherApp = new FakeApp([{ path: "Inbox" }]);
+    const ru = await setUpVault(otherApp as unknown as App, stringsFor("ru"));
+    expect(ru.problems.join(" ")).toContain("Inbox занято файлом");
   });
 
   it("writes the colour groups into graph.json", async () => {
     const app = new FakeApp();
     app.diskFiles.set(GRAPH_PATH, existingGraphJson);
 
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphChanged).toBe(true);
 
     const written = JSON.parse(app.diskFiles.get(GRAPH_PATH) as string);
@@ -57,7 +68,7 @@ describe("setUpVault", () => {
   it("keeps every other graph setting untouched", async () => {
     const app = new FakeApp();
     app.diskFiles.set(GRAPH_PATH, existingGraphJson);
-    await setUpVault(app as unknown as App);
+    await setUpVault(app as unknown as App, stringsFor("en"));
 
     const written = JSON.parse(app.diskFiles.get(GRAPH_PATH) as string);
     expect(written.scale).toBe(1.9);
@@ -69,11 +80,11 @@ describe("setUpVault", () => {
     const app = new FakeApp();
     app.diskFiles.set(GRAPH_PATH, existingGraphJson);
 
-    await setUpVault(app as unknown as App);
+    await setUpVault(app as unknown as App, stringsFor("en"));
     const writesAfterFirst = app.writes.length;
     const contentAfterFirst = app.diskFiles.get(GRAPH_PATH);
 
-    const second = await setUpVault(app as unknown as App);
+    const second = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(second.graphChanged).toBe(false);
     expect(second.createdFolders).toEqual([]);
     expect(second.problems).toEqual([]);
@@ -83,7 +94,7 @@ describe("setUpVault", () => {
 
   it("creates graph.json when the vault has none", async () => {
     const app = new FakeApp();
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphChanged).toBe(true);
     const written = JSON.parse(app.diskFiles.get(GRAPH_PATH) as string);
     expect(written.colorGroups).toHaveLength(3);
@@ -92,7 +103,7 @@ describe("setUpVault", () => {
   it("replaces a graph.json that is not valid JSON, and says so", async () => {
     const app = new FakeApp();
     app.diskFiles.set(GRAPH_PATH, "{ not json");
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphChanged).toBe(true);
     expect(report.problems.join(" ")).toContain("graph.json");
     expect(JSON.parse(app.diskFiles.get(GRAPH_PATH) as string).colorGroups).toHaveLength(3);
@@ -103,20 +114,20 @@ describe("setUpVault", () => {
     app.vault.adapter.write = async () => {
       throw new Error("EACCES");
     };
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphChanged).toBe(false);
     expect(report.problems.join(" ")).toContain("EACCES");
   });
 
   it("notes that the running graph plugin was not reachable", async () => {
     const app = new FakeApp();
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphAppliedLive).toBe(false);
   });
 
   it("hands the groups to the running graph plugin when it is reachable", async () => {
     const app = new FakeApp().withGraphPlugin();
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
 
     expect(report.graphAppliedLive).toBe(true);
     expect(app.graphPluginOptions?.colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
@@ -129,7 +140,7 @@ describe("setUpVault", () => {
     const Node = createGraphNodeClass();
     const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
 
-    await setUpVault(app as unknown as App);
+    await setUpVault(app as unknown as App, stringsFor("en"));
 
     expect(app.engineOptions).toHaveLength(1);
     expect(app.engineOptions[0].colorGroups).toEqual(MAINTAINED_COLOR_GROUPS);
@@ -140,7 +151,7 @@ describe("setUpVault", () => {
     const Node = createGraphNodeClass();
     const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
 
-    await setUpVault(app as unknown as App);
+    await setUpVault(app as unknown as App, stringsFor("en"));
 
     expect(Object.keys(app.engineOptions[0])).toEqual(["colorGroups"]);
     expect(app.graphEngine?.options.scale).toBe(1.9);
@@ -151,14 +162,14 @@ describe("setUpVault", () => {
     const Node = createGraphNodeClass();
     const app = new FakeApp().withGraph([new Node("a.md")]).withGraphPlugin();
 
-    await setUpVault(app as unknown as App);
+    await setUpVault(app as unknown as App, stringsFor("en"));
 
     expect(app.liveGraphCalls).toEqual(["engine", "save"]);
   });
 
   it("succeeds with no graph open at all", async () => {
     const app = new FakeApp().withGraphPlugin();
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphAppliedLive).toBe(true);
     expect(app.engineOptions).toEqual([]);
   });
@@ -169,7 +180,7 @@ describe("setUpVault", () => {
       .withGraph([new Node("a.md")], "graph", false)
       .withGraphPlugin();
 
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
 
     expect(report.graphAppliedLive).toBe(true);
     expect(app.engineOptions).toEqual([]);
@@ -182,7 +193,7 @@ describe("setUpVault", () => {
       throw new Error("boom");
     };
 
-    const report = await setUpVault(app as unknown as App);
+    const report = await setUpVault(app as unknown as App, stringsFor("en"));
     expect(report.graphAppliedLive).toBe(true);
   });
 });

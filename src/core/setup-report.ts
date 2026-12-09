@@ -5,7 +5,7 @@
  * it can be tested.
  */
 
-import { UI } from "../strings";
+import type { Strings } from "../strings";
 
 export interface SetupReport {
   /** Folders that did not exist and were created. */
@@ -23,30 +23,27 @@ export function emptyReport(): SetupReport {
 }
 
 /** A multi-line summary suitable for a notice. */
-export function formatSetupReport(report: SetupReport): string {
+export function formatSetupReport(report: SetupReport, strings: Strings): string {
+  const s = strings.setup;
   const lines: string[] = [];
   const created = Array.isArray(report?.createdFolders) ? report.createdFolders : [];
   const problems = Array.isArray(report?.problems) ? report.problems : [];
 
-  lines.push(
-    created.length > 0
-      ? UI.setup.foldersCreated(created)
-      : UI.setup.foldersAlreadyThere,
-  );
+  lines.push(created.length > 0 ? s.foldersCreated(created) : s.foldersAlreadyThere);
 
   if (report?.graphChanged) {
-    lines.push(UI.setup.graphChanged);
+    lines.push(s.graphChanged);
     if (!report.graphAppliedLive) {
       // The file is right but the running instance still holds the old groups,
       // and would write them back over ours when Obsidian exits.
-      lines.push(UI.setup.graphNeedsRestart);
+      lines.push(s.graphNeedsRestart);
     }
   } else {
-    lines.push(UI.setup.graphUnchanged);
+    lines.push(s.graphUnchanged);
   }
 
   if (problems.length > 0) {
-    lines.push(UI.setup.problems(problems));
+    lines.push(s.problems(problems));
   }
 
   return lines.join("\n");

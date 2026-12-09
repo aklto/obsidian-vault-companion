@@ -11,18 +11,18 @@
 
 import { ItemView, Keymap, debounce, type App, type WorkspaceLeaf } from "obsidian";
 import { buildDashboard, type DashboardData, type NoteSummary } from "../core/dashboard";
-import { UI } from "../strings";
+import type { Strings } from "../strings";
 import { captureVault } from "./snapshot";
 
 export const DASHBOARD_VIEW_TYPE = "vault-companion-dashboard";
 export const DASHBOARD_ICON = "layout-dashboard";
 
-function formatCreated(epochMillis: number | null): string {
+function formatCreated(epochMillis: number | null, locale: string): string {
   if (epochMillis === null) {
     return "";
   }
   try {
-    return new Date(epochMillis).toLocaleString("ru-RU", {
+    return new Date(epochMillis).toLocaleString(locale, {
       day: "2-digit",
       month: "short",
       hour: "2-digit",
@@ -36,7 +36,10 @@ function formatCreated(epochMillis: number | null): string {
 export class DashboardView extends ItemView {
   private readonly scheduleRender: () => void;
 
-  constructor(leaf: WorkspaceLeaf) {
+  constructor(
+    leaf: WorkspaceLeaf,
+    private readonly strings: Strings,
+  ) {
     super(leaf);
     // Reindexing a vault fires a burst of events; render once when it settles.
     this.scheduleRender = debounce(() => this.render(), 400, false);
@@ -47,7 +50,7 @@ export class DashboardView extends ItemView {
   }
 
   override getDisplayText(): string {
-    return UI.dashboard.title;
+    return this.strings.dashboard.title;
   }
 
   override getIcon(): string {
@@ -81,20 +84,20 @@ export class DashboardView extends ItemView {
     const root = container.createDiv({ cls: "vc-root" });
 
     const header = root.createDiv({ cls: "vc-header" });
-    header.createEl("h3", { text: UI.dashboard.title, cls: "vc-heading" });
+    header.createEl("h3", { text: this.strings.dashboard.title, cls: "vc-heading" });
     const refresh = header.createEl("button", {
-      text: UI.dashboard.refresh,
+      text: this.strings.dashboard.refresh,
       cls: "vc-refresh",
     });
     refresh.addEventListener("click", () => this.render());
 
-    this.renderSection(root, UI.dashboard.recent, data.recent, true);
-    this.renderSection(root, UI.dashboard.concepts, data.concepts, false);
-    this.renderSection(root, UI.dashboard.isolated, data.isolated, false);
+    this.renderSection(root, this.strings.dashboard.recent, data.recent, true);
+    this.renderSection(root, this.strings.dashboard.concepts, data.concepts, false);
+    this.renderSection(root, this.strings.dashboard.isolated, data.isolated, false);
 
     const hidden = data.isolatedTotal - data.isolated.length;
     if (hidden > 0) {
-      root.createDiv({ cls: "vc-more", text: UI.dashboard.more(hidden) });
+      root.createDiv({ cls: "vc-more", text: this.strings.dashboard.more(hidden) });
     }
   }
 
@@ -108,7 +111,7 @@ export class DashboardView extends ItemView {
     section.createEl("h4", { text: heading, cls: "vc-section-heading" });
 
     if (notes.length === 0) {
-      section.createDiv({ cls: "vc-empty", text: UI.dashboard.empty });
+      section.createDiv({ cls: "vc-empty", text: this.strings.dashboard.empty });
       return;
     }
 
@@ -127,7 +130,7 @@ export class DashboardView extends ItemView {
         void this.app.workspace.openLinkText(note.path, "", Keymap.isModEvent(event));
       });
       if (withDate) {
-        const created = formatCreated(note.createdAt);
+        const created = formatCreated(note.createdAt, this.strings.dateLocale);
         if (created !== "") {
           row.createSpan({ cls: "vc-date", text: created });
         }
