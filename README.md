@@ -88,8 +88,13 @@ two ways above give you the same plugin.
 ### Updating and removing
 
 To update, download the new zip and unpack it over the old `vault-companion`
-folder, then click **Reload plugins**. With BRAT, the plugin updates by itself
-when BRAT checks for updates.
+folder (agree to replace the files if you are asked). Then in **Settings →
+Community plugins**, switch **Vault Companion** off and on again in the **Installed
+plugins** list, or restart Obsidian. **Reload plugins** is not enough: it
+only refreshes the list and leaves a plugin that is already on running its old
+code. You should see the dashboard icon disappear from the left ribbon when you
+switch the plugin off and come back when you switch it on. With BRAT, the plugin
+updates by itself when BRAT checks for updates.
 
 To remove it, switch the plugin off in **Settings → Community plugins** and delete
 the `vault-companion` folder from the plugins folder. Nothing else in your
