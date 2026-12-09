@@ -126,6 +126,13 @@ The test suite is written to fail when the implementation is wrong rather than
 to describe it: every rule it states has been checked by breaking the code and
 watching the corresponding test go red.
 
+## Contributing
+
+Bug reports with a reproduction are the most useful thing. The gate a change has
+to pass, and the rules around the undocumented APIs, are in
+[CONTRIBUTING.md](CONTRIBUTING.md); what the plugin touches in a vault, and what to
+do if you find something worse than a bug, are in [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

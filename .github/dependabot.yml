@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # The plugin compiles against the typings of its own minAppVersion on
+      # purpose: that is what makes the compiler reject an API newer than the
+      # Obsidian releases it claims to support. Raising it is a deliberate
+      # decision about compatibility, not a dependency bump.
+      - dependency-name: obsidian
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
