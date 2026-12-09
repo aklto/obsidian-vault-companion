@@ -2,14 +2,17 @@
 
 [![CI](https://github.com/aklto/obsidian-vault-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/aklto/obsidian-vault-companion/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/aklto/obsidian-vault-companion?sort=semver)](https://github.com/aklto/obsidian-vault-companion/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aklto/obsidian-vault-companion/total)](https://github.com/aklto/obsidian-vault-companion/releases)
 
-An Obsidian plugin for vaults whose notes are written by a machine.
+**English** · [Русский](README.ru.md)
 
-When notes are created automatically, their file names have to be predictable:
-ASCII only, derived from nothing but a timestamp and a slug, so that re-running
-the writer produces the same file instead of a duplicate. That makes the file
-name machinery — stable and safe to sync, but not something anyone wants to
-read. The readable title lives in the `title` frontmatter property instead:
+An Obsidian plugin that shows each note's readable title instead of its file
+name, and adds a small dashboard of what is in your vault.
+
+Notes that a program writes for you get plain, predictable file names (a date
+and a short code), which are safe to sync but hard to read. The readable title
+sits in the note's `title` property instead:
 
 ```markdown
 ---
@@ -19,6 +22,91 @@ created: 2026-12-01T18:56:28.283246+04:00
 ```
 
 Obsidian shows the file name. This plugin shows the title.
+
+It was made as the companion to
+[tg-obsidian](https://github.com/aklto/tg-obsidian-notes), a Telegram bot that
+turns voice messages into notes, and it is useful on its own for any vault
+whose notes carry a `title` property.
+
+## Install
+
+**[⬇ Download vault-companion.zip](https://github.com/aklto/obsidian-vault-companion/releases/latest/download/vault-companion.zip)**
+
+That link always gives you the newest version.
+
+### Step by step
+
+1. Click the download link above. Your browser saves `vault-companion.zip`,
+   usually into the Downloads folder.
+2. Open Obsidian, open your vault, and open the settings (the gear icon at the
+   bottom left, or **Settings** in the menu). In the left column click
+   **Community plugins**.
+3. If you see **Exit Restricted mode** (if not, skip to the next step), click the button under it (it reads
+   **Allow community plugins**). Restricted mode is Obsidian's safety switch:
+   while it is on, no plugin can run. Turning it off is safe for a plugin you
+   chose yourself. You should now see **Installed plugins** with a folder icon
+   and a reload icon next to it.
+4. Click the folder icon (its tooltip says **Open plugins folder**). A window
+   with your vault's plugins folder opens. It may be empty.
+5. Unpack the zip into that folder. On a Mac, double-click the zip, then drag the
+   `vault-companion` folder it produces into the plugins folder. On Windows,
+   right-click the zip, choose **Extract All**, point it at the plugins folder
+   and confirm. You should see a folder called `vault-companion` inside the
+   plugins folder, with `main.js`, `manifest.json` and `styles.css` inside it.
+   If instead you see a second `vault-companion` folder inside the first one,
+   move the inner one up a level.
+6. Go back to Obsidian and click the reload icon (its tooltip says
+   **Reload plugins**). **Vault Companion** now appears under **Installed
+   plugins**.
+7. Switch on the toggle next to **Vault Companion**.
+
+You should now see a dashboard icon in the left ribbon (the vertical strip at
+the left edge of the window). If it is not there, close Obsidian completely and
+open it again.
+
+### With BRAT (updates itself)
+
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) is a plugin that installs
+other plugins straight from GitHub and keeps them up to date.
+
+1. In **Settings → Community plugins** click **Browse**, type `BRAT` in the
+   search box, open **BRAT** in the results, click **Install**, then **Enable**.
+2. Open the command palette (Ctrl+P, or Cmd+P on a Mac), type `add a beta
+   plugin` and choose **BRAT: Plugins: Add a beta plugin for testing (with or
+   without version)**. A window titled **GitHub repository for beta plugin:**
+   opens.
+3. Paste `aklto/obsidian-vault-companion` into the box and click **Add
+   plugin**. After a few seconds a notice says the plugin was installed.
+4. Open **Settings → Community plugins** and switch on **Vault Companion**.
+   The dashboard icon appears in the left ribbon.
+
+### From Obsidian's catalogue
+
+Vault Companion is not listed in Obsidian's community plugin catalogue yet. The
+two ways above give you the same plugin.
+
+### Updating and removing
+
+To update, download the new zip and unpack it over the old `vault-companion`
+folder, then click **Reload plugins**. With BRAT, the plugin updates by itself
+when BRAT checks for updates.
+
+To remove it, switch the plugin off in **Settings → Community plugins** and delete
+the `vault-companion` folder from the plugins folder. Nothing else in your
+vault changes, except the `Inbox` and `Concepts` folders and the graph colours
+if you ran **Set up vault**; those stay until you remove them yourself.
+
+## First steps
+
+1. Open the command palette: Ctrl+P, or Cmd+P on a Mac. Type `Set up vault` and
+   press Enter. A notice appears saying the folders and the graph colour groups
+   are in place (or already were).
+2. Open the palette again, type `Open dashboard` and press Enter. A panel opens
+   in the right sidebar listing your recent notes, the notes under
+   `Concepts/`, and the notes that have no links.
+
+Notes that have a `title` property now show it in the file explorer and on tab
+headers.
 
 ## What it does
 
@@ -62,29 +150,24 @@ three, the open views first.
 
 ## Commands
 
-| Command                   | What it does                                   |
-| ------------------------- | ---------------------------------------------- |
-| Открыть дашборд           | Opens the dashboard in the right sidebar       |
-| Настроить хранилище       | Creates the folders, applies the colour groups |
-| Обновить заголовки        | Re-applies titles to every surface             |
+| Command (English)  | Command (Russian)       | What it does                                   |
+| ------------------ | ----------------------- | ---------------------------------------------- |
+| Open dashboard     | Открыть дашборд         | Opens the dashboard in the right sidebar       |
+| Set up vault       | Настроить хранилище     | Creates the folders, applies the colour groups |
+| Refresh titles     | Обновить заголовки      | Re-applies titles to every surface             |
 
-The interface is in Russian, matching the vault this was written for. All the
-wording lives in [`src/strings.ts`](src/strings.ts).
+The interface follows Obsidian's language: Russian if Obsidian is in Russian,
+English otherwise. You can change it in the plugin's settings. All the wording
+lives in [`src/strings.ts`](src/strings.ts).
 
-## Installing
+## Settings
 
-There is no release build in this repository. Build it and copy three files
-into the vault:
-
-```bash
-npm install
-npm run build
-```
-
-Then copy `main.js`, `manifest.json` and `styles.css` into
-`<vault>/.obsidian/plugins/vault-companion/` and enable **Vault Companion** in
-*Settings → Community plugins*. Obsidian rewrites its own configuration files
-when it exits, so close it before copying anything into `.obsidian/`.
+The plugin has one setting, **Language**. To find it, open the settings and click
+**Vault Companion** in the left column (it is listed with the other plugins,
+below the core ones). The options are **Same as Obsidian** (the default),
+**English** and **Русский**. The change applies after you restart Obsidian or
+reload the plugin, because Obsidian cannot rename a command once it has been
+registered.
 
 ## Compatibility
 
@@ -125,6 +208,16 @@ The code is split so that the thinking is testable without Obsidian:
 The test suite is written to fail when the implementation is wrong rather than
 to describe it: every rule it states has been checked by breaking the code and
 watching the corresponding test go red.
+
+### Releasing
+
+1. Add a section for the new version to `CHANGELOG.md`.
+2. Run `npm version X.Y.Z`. It bumps `package.json`, `manifest.json` and
+   `versions.json`, commits, and tags the commit `X.Y.Z` (no `v`).
+3. Run `git push --follow-tags`.
+
+The Release workflow does the rest: it builds the plugin and publishes the
+release with `main.js`, `manifest.json`, `styles.css` and `vault-companion.zip`.
 
 ## Contributing
 
