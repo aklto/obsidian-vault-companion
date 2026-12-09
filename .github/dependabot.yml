@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # One pull request for the whole toolchain, because its parts constrain
+      # each other: vitest pulls in vite, which requires a minimum esbuild, and
+      # a bump arriving on its own cannot be installed at all. Grouped, CI gets
+      # to judge the combination that would actually land.
+      toolchain:
+        patterns:
+          - "*"
     ignore:
       # The plugin compiles against the typings of its own minAppVersion on
       # purpose: that is what makes the compiler reject an API newer than the
@@ -16,3 +24,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
