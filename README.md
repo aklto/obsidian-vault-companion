@@ -1,5 +1,8 @@
 # Vault Companion
 
+[![CI](https://github.com/aklto/obsidian-vault-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/aklto/obsidian-vault-companion/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 An Obsidian plugin for vaults whose notes are written by a machine.
 
 When notes are created automatically, their file names have to be predictable:
