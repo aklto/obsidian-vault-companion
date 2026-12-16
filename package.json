@@ -14,7 +14,7 @@
     "version": "node scripts/version-bump.mjs && node scripts/release.mjs check \"$npm_package_version\" && git add manifest.json versions.json"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "builtin-modules": "^5.5.0",
     "esbuild": "^0.28.2",
     "obsidian": "1.11.4",
